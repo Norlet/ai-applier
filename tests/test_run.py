@@ -14,6 +14,10 @@ assert f('Data Intern','Python','Vienna')>f('Data Intern','Python SQL','Europe')
 assert '-main language not in CV' not in run.fit('Web Intern','JavaScript')[1]
 assert re.search(run.NEG,'I have not worked with X',re.I) and not re.search(run.NEG,'I have worked with X',re.I)
 assert run.key('Foo GmbH','Data Analyst (m/w/d)')==run.key('foo','data analyst')
+assert "-Master's level" in run.fit('Data Intern','You are a final-year Master student')[1]
+assert "-Master's level" not in run.fit('Data Intern',"You are pursuing a bachelor's or master's degree")[1]
+early=lambda place:'-starts too early to move' in run.fit('Data Intern','Starting in March 2027',place)[1]
+assert early('Europe') and not early('Vienna')
 # a letter with a weakness, a cliche and an invented number must fail
 p='data/offers/foo-data/';os.makedirs(p);run.jw(p+'job.json',{'company':'Foo','title':'Data Intern','state':'new'});run.jw(p+'dossier.json',{'company':'Foo'})
 open('cv.md','w').close();open('article-digest.md','w').close();open(p+'jd.txt','w').write('Foo needs a data intern with Python.')

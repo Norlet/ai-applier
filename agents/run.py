@@ -29,14 +29,14 @@ def key(c,t):
 def slugify(c,t):
     s=lambda x,n:'-'.join(re.findall(r'[A-Za-z0-9]+',x.translate(str.maketrans({'ä':'ae','ö':'oe','ü':'ue','Ä':'Ae','Ö':'Oe','Ü':'Ue','ß':'ss'})))[:n])
     t=re.sub(r'\([^)]*\)',' ',t);return (s(c,2)+'-'+s(t,5)).strip('-')
-NOWAY=re.compile(r'(must (be|reside|live|be located|be based) in the (US|U\.S\.|United States)|US-based only|only (accept|consider)[^.]{0,40}(US|United States)|authorized to work in the (US|U\.S\.|United States)|U\.S\. citizen|401\(k\)|eligible to work in the (US|U\.S\.|United States)|(within|anywhere in|located in|residents? of) the (US|U\.S\.|United States)|legally (authorized|entitled) to work in (the U|Canada)|wohnsitz in deutschland|residencia en|reside in (?!austria|europe|the eu)[A-Z]|enrolled[^.]{0,60}\bin (ireland|the uk|france|germany|spain|poland)|based in (india|brazil|the philippines))',re.I)
+NOWAY=re.compile(r'(top secret|(active|current) (security )?clearance|must (be|reside|live|be located|be based) in the (US|U\.S\.|United States)|US-based only|only (accept|consider)[^.]{0,40}(US|United States)|authorized to work in the (US|U\.S\.|United States)|U\.S\. citizen|401\(k\)|eligible to work in the (US|U\.S\.|United States)|(within|anywhere in|located in|residents? of) the (US|U\.S\.|United States)|legally (authorized|entitled) to work in (the U|Canada)|wohnsitz in deutschland|residencia en|reside in (?!austria|europe|the eu)[A-Z]|enrolled[^.]{0,60}\bin (ireland|the uk|france|germany|spain|poland)|based in (india|brazil|the philippines))',re.I)
 SEN=re.compile(r'\b([3-9]|1\d)\+? ?(\+|or more|plus)? ?(years|yrs|jahre)[^.]{0,40}(experience|erfahrung)',re.I)
 
-# fit orders the queue, it never drops a posting. C['have'] and C['miss'] are [label, regex, weight].
+# fit orders the queue, it never drops a posting. C['have'] and C['miss'] are [label, regex, weight, optional list of places].
 def fit(title,text,place=''):
     x=title+' '+text;s=20;why=[]
-    for n,rx,w in C['have']+C['miss']:
-        hit=re.search(rx,x,re.I)
+    for n,rx,w,*only in C['have']+C['miss']:
+        hit=(not only or place in only[0]) and re.search(rx,x,re.I)
         if hit and n==C['other_language_label'] and re.search(C['own_language'],x,re.I) and not re.search(rx,title,re.I):continue  # your language is asked for as well
         if hit:
             s+=w+(4 if w>0 and re.search(rx,title,re.I) else 0);why.append(('+' if w>0 else '-')+n)
@@ -120,7 +120,7 @@ def nxt(n):
         try:t=jd_text(r['url'],boards)
         except subprocess.TimeoutExpired:t=''
         if t is None:continue  # not recorded, the posting comes back next time
-        why='no text' if len(t)<400 else 'only for residents of another country' if NOWAY.search(t) and r['place']=='Remote' else 'needs 3+ years of experience' if SEN.search(t) else ''
+        why='no text' if len(t)<400 else 'only for residents of another country' if NOWAY.search(t) and (r['place']=='Remote' or re.search('top secret|clearance',t,re.I)) else 'needs 3+ years of experience' if SEN.search(t) else ''
         t2=re.sub(r'(?i)posted on (\d\d)/(\d\d)/(20\d\d)',r'Posted \3-\1-\2',t)  # Zoho: MM/DD/YYYY
         m=re.search(r'Posted:?\s*(20\d\d-\d\d-\d\d)',t2)  # the employer's date beats the date in the list
         if m:
