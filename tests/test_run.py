@@ -19,7 +19,8 @@ assert "-Master's level" not in run.fit('Data Intern',"You are pursuing a bachel
 early=lambda place:'-starts too early to move' in run.fit('Data Intern','Starting in March 2027',place)[1]
 assert early('Europe') and not early('Vienna')
 # a letter with a weakness, a cliche and an invented number must fail
-p='data/offers/foo-data/';os.makedirs(p);run.jw(p+'job.json',{'company':'Foo','title':'Data Intern','state':'new'});run.jw(p+'dossier.json',{'company':'Foo'})
+p='data/offers/foo-data/';os.makedirs(p);run.jw(p+'job.json',{'url':'u','company':'Foo','title':'Data Intern','state':'new'});run.jw(p+'dossier.json',{'company':'Foo'})
+assert run.freeslug('foo','data','other-url')=='foo-data-2' and run.freeslug('foo','data','u')=='foo-data'
 open('cv.md','w').close();open('article-digest.md','w').close();open(p+'jd.txt','w').write('Foo needs a data intern with Python.')
 open(p+'letter.txt','w').write('Dear team,\n\nI am passionate about Foo and saved 999 hours. I have no experience with SQL.\n\nKind regards,\nAlex Example\n')
 run.sh=lambda *a,**k:type('R',(),{'returncode':0,'stdout':'','stderr':''})()

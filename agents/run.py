@@ -44,6 +44,11 @@ def fit(title,text,place=''):
     s+=C['places'].get(place,C['places']['other'])
     return max(0,min(100,s)),why
 
+def freeslug(c,t,url):
+    s=b=slugify(c,t);n=1
+    while (j:=jl(f'{O}/{s}/job.json')) and j['url']!=url:n+=1;s=f'{b}-{n}'  # similar titles must not overwrite each other
+    return s
+
 def scan():
     env=dict(os.environ)
     def go(n,*a,**e):
@@ -126,7 +131,7 @@ def nxt(n):
         if m:
             r['posted']=m[1]
             if (today-datetime.date.fromisoformat(m[1])).days>120:why=why or 'old posting from '+m[1]
-        s=slugify(r['company'],r['title'])
+        s=freeslug(r['company'],r['title'],r['url'])
         if not why:
             cos[k[0]]=cos.get(k[0],0)+1;got+=1;pool.append((fit(r['title'],t,r['place']),s,r,t));continue
         os.makedirs(f'{O}/{s}',exist_ok=True)
@@ -142,7 +147,7 @@ def add(url,co,ti,place):
     boards={}
     for l in open('data/austria-boards.ndjson'):
         x=json.loads(l);boards[x['url']]=x.get('text') or ''
-    t=jd_text(url,boards) or '';s=slugify(co,ti);os.makedirs(f'{O}/{s}',exist_ok=True)
+    t=jd_text(url,boards) or '';s=freeslug(co,ti,url);os.makedirs(f'{O}/{s}',exist_ok=True)
     jw(f'{O}/{s}/job.json',dict(place=place,level='junior/intern',field='',company=co,title=ti,location=place,posted='',url=url,slug=s,taken=str(datetime.date.today()),state='new',why=''))
     open(f'{O}/{s}/jd.txt','w').write(t);print(s,len(t),'characters')
 

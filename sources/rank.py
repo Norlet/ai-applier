@@ -53,8 +53,8 @@ for url,co,ti,loc,post,at in raw:
     jr=bool(J.search(ti));f='Data/IT' if D.search(ti) and not NOTIT.search(ti) else 'Finance' if F.search(ti) else 'Other'
     if not jr and f=='Other':continue
     k=(nc(co),nt(ti),'AT' if place in('Vienna','Austria') else place)
-    rid=re.search(r'myworkdayjobs\.com/.*_([A-Z]*-?\d{4,})(?:-\d+)?/?$',url)  # one Workday job on two career sites
-    if rid:k=ids.setdefault((url.split('.')[0],rid[1]),k)
+    rid=re.search(r'myworkdayjobs\.com/.*_([A-Z]*-?\d{4,})(?:-\d+)?/?$|join\.com/companies/[^/]+/(\d+)',url)  # one job under two links
+    if rid:k=ids.setdefault((url.split('.')[0],rid[1] or rid[2]),k)
     o=jobs.get(k)
     if o:
         dup+=1
