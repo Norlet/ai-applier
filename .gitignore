@@ -1,0 +1,6 @@
+# Personal data and generated files stay on your computer
+workspace/
+demo-output/
+.DS_Store
+__pycache__/
+*.pdf

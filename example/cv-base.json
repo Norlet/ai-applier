@@ -1,0 +1,12 @@
+{
+ "lang": "en", "page_format": "a4",
+ "candidate": {"name": "Alex Example", "email": "alex@example.com", "portfolio": {"url": "https://example.com", "display": "example.com"}},
+ "sections": {"experience": "Work Experience", "education": "Education", "skills": "Skills"},
+ "summary": "", "competencies": [],
+ "experience": [
+  {"company": "Acme Bank", "role": "Risk Analyst Intern", "location": "Vienna, Austria", "dates": "Mar 2026 - Aug 2026", "bullets": []},
+  {"company": "Globex", "role": "Data Analyst Intern", "location": "Graz, Austria", "dates": "Jul 2025 - Dec 2025", "bullets": []}
+ ],
+ "education": [{"title": "BSc Statistics", "org": "University of Example", "year": "2024 - 2027", "description": "Coursework: statistics, econometrics, databases."}],
+ "skills": []
+}

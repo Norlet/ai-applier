@@ -1,0 +1,30 @@
+{
+ "name": "Alex Example",
+ "file_name": "Alex-Example",
+ "template": "data/templates/cv-template.classic.html",
+ "languages": ["English C1", "German B1"],
+ "german_level": "B1",
+ "always_skills": ["Python", "SQL"],
+ "jobs": ["acme", "globex"],
+ "top_bullet": {"finance": ["acme", "fraud"], "other": ["globex", "churn"]},
+ "project_order": {"finance": ["loans", "bikes"], "other": ["bikes", "loans"]},
+ "paid_work": "fraud alert|churn model",
+ "places": {"Vienna": 8, "Remote": 4, "Austria": 3, "other": -15},
+ "own_language": "\\bpython\\b",
+ "other_language_label": "main language not in CV",
+ "have": [
+  ["Python", "\\bpython\\b", 12],
+  ["SQL", "\\bsql\\b", 10],
+  ["BI", "power ?bi|tableau|dashboard|business intelligence", 8],
+  ["ML", "machine learning|data science|statisti|\\bai\\b|\\bki\\b", 10],
+  ["data analysis", "data analy|datenanaly|analytics|auswertung|reporting", 8],
+  ["risk and banking", "\\brisk|risik|credit|kredit|fraud|\\bbank|financ|finanz", 7],
+  ["automation", "automati[sz]|automatisier|scripting", 5]
+ ],
+ "miss": [
+  ["main language not in CV", "\\b(java|c\\+\\+|c#|\\.net|php|ruby|kotlin|swift|golang|rust|scala)\\b(?!script)", -10],
+  ["fluent German", "(fließend|verhandlungssicher|ausgezeichnet)\\w*[^.]{0,30}deutsch|deutsch[^.]{0,30}(fließend|verhandlungssicher|muttersprach|\\bc[12]\\b)|(fluent|native)[^.]{0,20}german|german[^.]{0,20}(fluent|native|\\bc[12]\\b)", -15],
+  ["finished degree", "abgeschlossene\\w* (\\w+ )?(studium|hochschul)|completed (degree|studies)", -6],
+  ["phone sales", "cold call|telefonverkauf|kaltakquise|door.to.door", -10]
+ ]
+}

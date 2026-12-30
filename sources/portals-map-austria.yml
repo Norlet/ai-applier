@@ -1,0 +1,15 @@
+# career-ops asks before it uses its shared index, see AGENTS.md there
+index: ask
+index_per_company: 25
+title_filter:
+  positive: ["Praktik", "Internship", "word:Intern", "word:Junior", "Trainee", "Werkstudent", "Working Student", "Student", "Studentenjob", "Ferial", "Graduate", "Entry Level"]
+  negative:
+    ["Senior", "word:Sr", "Lead", "Principal", "word:Staff", "word:Head", "Director", "Leiter", "Leitung", "Chief", "word:VP", "Vice President",
+     "Manager unless Intern | Junior | Trainee | Student | Praktik", "Architect", "word:III", "word:IV", "Experienced", "Expert", "Account Executive", "Sales unless Data | Analyst",
+     "Lehrling", "Ausbildung", "Counsel", "Professor", "Postdoc", "Data Center", "Data Entry", "AI Trainer", "Tutor", "Freelance"]
+
+location_filter:
+  allow: ["Austria"]
+
+tracked_companies: []
+job_boards: []

@@ -1,0 +1,16 @@
+{
+ "acme": {
+  "fraud": "Built a fraud alert that **cut manual checks by 20%**",
+  "reports": "Automated weekly risk reports in Python and SQL",
+  "quality": "Checked data quality for 12 internal tables"
+ },
+ "globex": {
+  "churn": "Trained a churn model (**F1 0.74**) used by the support team",
+  "dash": "Built Power BI dashboards for sales and support"
+ },
+ "projects": {
+  "loans": ["Loan repayment study", "Which factors go together with on-time repayment, **5,000 records**"],
+  "bikes": ["Bike sharing forecast", "Hourly demand, error 18% below the baseline"]
+ },
+ "allowed_skills": ["Python", "SQL", "Excel", "Power BI", "pandas", "scikit-learn", "Git"]
+}

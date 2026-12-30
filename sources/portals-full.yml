@@ -1,0 +1,17 @@
+# Full pass over the employer boards that ship with career-ops
+index: ask
+title_filter:
+  positive: ["Praktik", "Internship", "word:Intern", "word:Junior", "Trainee", "Werkstudent", "Working Student", "Student", "Studentenjob", "Ferial", "Graduate", "Entry Level", "word:Interns", "word:Jr", "Student Assistant", "Graduate Program", "New Grad", "Entry-Level", "Early Career", "Volontariat"]
+  negative:
+    ["Senior", "word:Sr", "Lead", "Principal", "word:Staff", "word:Head", "Director", "Leiter", "Leitung", "Chief", "word:VP", "Vice President",
+     "Manager unless Intern | Junior | Trainee | Student | Praktik", "Architect", "word:III", "word:IV", "Experienced", "Expert", "Account Executive", "Sales unless Data | Analyst",
+     "Lehrling", "Ausbildung", "Counsel", "Professor", "Postdoc", "Data Center", "Data Entry", "AI Trainer", "Tutor", "Freelance"]
+
+location_filter:
+  remote_title_fallback: true
+  always_allow: ["Austria", "Österreich", "Vienna", "Wien", "Graz", "Linz", "Salzburg", "Innsbruck", "Worldwide", "Anywhere", "EMEA", "Europe"]
+  block: ["United States", "USA", "Canada", "India", "Bengaluru", "Bangalore", "Hyderabad", "Singapore", "Japan", "Tokyo", "Australia", "Sydney", "Brazil", "São Paulo", "Mexico", "Colombia", "Argentina", "Chile", "Philippines", "Manila", "Indonesia", "Jakarta", "Vietnam", "Thailand", "Malaysia", "China", "Hong Kong", "Taiwan", "Korea", "Israel", "Nigeria", "Kenya", "Egypt", "South Africa", "Pakistan", "New York", "San Francisco", "Seattle", "Toronto", "Chicago", "Boston", "Austin", "California", "Saudi", "LATAM", "Latin America", "APAC", "North America"]
+  allow: ["Remote", "Home", "Germany", "Deutschland", "Berlin", "Munich", "München", "Hamburg", "Frankfurt", "Cologne", "Köln", "Düsseldorf", "Stuttgart", "Switzerland", "Zurich", "Zürich", "Geneva", "Netherlands", "Amsterdam", "Belgium", "Brussels", "Luxembourg", "France", "Paris", "Spain", "Madrid", "Barcelona", "Portugal", "Lisbon", "Porto", "Italy", "Milan", "Ireland", "Dublin", "United Kingdom", "UK", "London", "Poland", "Warsaw", "Kraków", "Krakow", "Wroclaw", "Czech", "Prague", "Slovakia", "Bratislava", "Hungary", "Budapest", "Slovenia", "Ljubljana", "Croatia", "Zagreb", "Serbia", "Belgrade", "Romania", "Bucharest", "Bulgaria", "Sofia", "Greece", "Athens", "Cyprus", "Limassol", "Malta", "Estonia", "Tallinn", "Latvia", "Riga", "Lithuania", "Vilnius", "Finland", "Helsinki", "Sweden", "Stockholm", "Denmark", "Copenhagen", "Norway", "Oslo", "Armenia", "Yerevan", "Georgia, ", "Tbilisi", "Kazakhstan", "Almaty", "Dubai", "United Arab Emirates"]
+
+tracked_companies: []
+job_boards: []

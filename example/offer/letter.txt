@@ -1,0 +1,12 @@
+Dear Sample Bank team,
+
+I am applying for the Working Student position in Risk Data. As a Risk Analyst Intern at Acme Bank I worked on the same kind of tasks: clean data, clear reports and early warnings.
+
+My strongest result there was a fraud alert that cut manual checks by 20%. I also automated the weekly risk reports in Python and SQL and checked the data quality of 12 internal tables. Before that, at Globex, I trained a churn model that the support team used, and I prepared Power BI dashboards for sales and support.
+
+Python and SQL are the tools I know best, so I can help with your credit risk reports. In a course project I also looked at 5,000 loan records to see which factors go together with paying on time.
+
+I study statistics at the University of Example and speak English (C1) and German (B1). I would be happy to show you my work in a short call.
+
+Kind regards,
+Alex Example

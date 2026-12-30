@@ -1,0 +1,11 @@
+# Lessons from past rounds
+At most 25 rules. They never override `letter-guide.md`. Agent 5 keeps this file.
+
+1. "Remote" does not mean "from anywhere": check the team's country and the salary currency.
+2. The date on the employer's site beats the date in the list. Older than 120 days: skip.
+3. The employer comes from the text of the posting, not from the portal it was found on.
+4. Do not add a consequence to a result. Bad: "so more risks could be checked" when the source only says that data was collected.
+5. Do not link a tool to a project unless the source does.
+6. Letters to one company need different openings, order and phrases.
+7. Never overwrite a file that is attached in an open form: the upload fails. New version, new file name.
+8. Application sites merge two universities into one entry and reuse an old CV from the profile: check before sending.
