@@ -9,3 +9,5 @@ At most 25 rules. They never override `letter-guide.md`. Agent 5 keeps this file
 6. Letters to one company need different openings, order and phrases.
 7. Never overwrite a file that is attached in an open form: the upload fails. New version, new file name.
 8. Application sites merge two universities into one entry and reuse an old CV from the profile: check before sending.
+9. A task from the posting is not past experience. Say what was done, then that it helps here. Bad: "I have done this governance work in two companies" when the source says automation and BI.
+10. Never promise hours, days on site or dates. They go into `needs`.
