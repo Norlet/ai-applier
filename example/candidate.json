@@ -25,7 +25,7 @@
   ["fluent German", "(fließend|verhandlungssicher|ausgezeichnet)\\w*[^.]{0,30}deutsch|deutsch[^.]{0,30}(fließend|verhandlungssicher|muttersprach|\\bc[12]\\b)|(fluent|native)[^.]{0,20}german|german[^.]{0,20}(fluent|native|\\bc[12]\\b)", -15],
   ["finished degree", "abgeschlossene\\w* (\\w+ )?(studium|hochschul)|completed (degree|studies)", -6],
   ["phone sales", "cold call|telefonverkauf|kaltakquise|door.to.door", -10],
-  ["Master's level", "master.?s? (student|degree|level|studies)[^.]{0,40}(required|must|only)|(enrolled|pursuing|final.year|completing|current or recent)((?!bachelor)[^.]){0,40}master", -10],
+  ["Master's level", "master.?s? (student|degree|level|studies)[^.]{0,40}(required|must|only)|(enrolled|pursuing|final.year|completing|current or recent)((?!bachelor)[^.]){0,40}master(?! data)(?![^.]{0,20}bachelor)", -10],
   ["starts too early to move", "(start(ing|s)?|begin\\w*|from|ab|available)[^.]{0,25}(january|february|march|jänner|januar|februar|märz) 2027", -6, ["Austria", "Europe"]]
  ]
 }

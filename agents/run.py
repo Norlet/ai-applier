@@ -29,7 +29,8 @@ def key(c,t):
 def slugify(c,t):
     s=lambda x,n:'-'.join(re.findall(r'[A-Za-z0-9]+',x.translate(str.maketrans({'ä':'ae','ö':'oe','ü':'ue','Ä':'Ae','Ö':'Oe','Ü':'Ue','ß':'ss'})))[:n])
     t=re.sub(r'\([^)]*\)',' ',t);return (s(c,2)+'-'+s(t,5)).strip('-')
-NOWAY=re.compile(r'(indefinite right to work in|top secret|(active|current) (security )?clearance|must (be|reside|live|be located|be based) in the (US|U\.S\.|United States)|US-based only|only (accept|consider)[^.]{0,40}(US|United States)|authorized to work in the (US|U\.S\.|United States)|U\.S\. citizen|401\(k\)|eligible to work in the (US|U\.S\.|United States)|(within|anywhere in|located in|residents? of) the (US|U\.S\.|United States)|legally (authorized|entitled) to work in (the U|Canada)|wohnsitz in deutschland|residencia en|reside in (?!austria|europe|the eu)[A-Z]|enrolled[^.]{0,60}\bin (ireland|the uk|france|germany|spain|poland)|based in (india|brazil|the philippines))',re.I)
+NOWAY=re.compile(r'(must (be|reside|live|be located|be based) in the (US|U\.S\.|United States)|US-based only|only (accept|consider)[^.]{0,40}(US|United States)|authorized to work in the (US|U\.S\.|United States)|U\.S\. citizen|401\(k\)|eligible to work in the (US|U\.S\.|United States)|(within|anywhere in|located in|residents? of) the (US|U\.S\.|United States)|legally (authorized|entitled) to work in (the U|Canada)|wohnsitz in deutschland|residencia en|reside in (?!austria|europe|the eu)[A-Z]|enrolled[^.]{0,60}\bin (ireland|the uk|france|germany|spain|poland)|based in (india|brazil|the philippines))',re.I)
+NEVER=re.compile(r'indefinite right to work in|top secret',re.I)  # holds for office jobs too
 SEN=re.compile(r'\b([3-9]|1\d)\+? ?(\+|or more|plus)? ?(years|yrs|jahre)[^.]{0,40}(experience|erfahrung)',re.I)
 
 # fit orders the queue, it never drops a posting. C['have'] and C['miss'] are [label, regex, weight, optional list of places].
@@ -125,20 +126,21 @@ def nxt(n):
         try:t=jd_text(r['url'],boards)
         except subprocess.TimeoutExpired:t=''
         if t is None:continue  # not recorded, the posting comes back next time
-        why='no text' if len(t)<400 else 'only for residents of another country' if NOWAY.search(t) and (r['place']=='Remote' or re.search('top secret|clearance',t,re.I)) else 'needs 3+ years of experience' if SEN.search(t) else ''
+        why='no text' if len(t)<400 else 'only for residents of another country' if NEVER.search(t) or r['place']=='Remote' and NOWAY.search(t) else 'needs 3+ years of experience' if SEN.search(t) else ''
         t2=re.sub(r'(?i)posted on (\d\d)/(\d\d)/(20\d\d)',r'Posted \3-\1-\2',t)  # Zoho: MM/DD/YYYY
         m=re.search(r'Posted:?\s*(20\d\d-\d\d-\d\d)',t2)  # the employer's date beats the date in the list
         if m:
             r['posted']=m[1]
             if (today-datetime.date.fromisoformat(m[1])).days>120:why=why or 'old posting from '+m[1]
-        s=freeslug(r['company'],r['title'],r['url'])
         if not why:
-            cos[k[0]]=cos.get(k[0],0)+1;got+=1;pool.append((fit(r['title'],t,r['place']),s,r,t));continue
+            cos[k[0]]=cos.get(k[0],0)+1;got+=1;pool.append((fit(r['title'],t,r['place']),r,t));continue
+        s=freeslug(r['company'],r['title'],r['url'])
         os.makedirs(f'{O}/{s}',exist_ok=True)
         jw(f'{O}/{s}/job.json',{**r,'slug':s,'taken':str(today),'state':'later','why':why})
         open(f'{O}/{s}/jd.txt','w').write(t)
         print('  later:',r['company'],'|',r['title'][:60],'|',why)
-    for (f,why),s,r,t in sorted(pool,key=lambda x:-x[0][0])[:n]:  # the rest stay in the list for next time
+    for (f,why),r,t in sorted(pool,key=lambda x:-x[0][0])[:n]:  # the rest stay in the list for next time
+        s=freeslug(r['company'],r['title'],r['url'])
         os.makedirs(f'{O}/{s}',exist_ok=True)
         jw(f'{O}/{s}/job.json',{**r,'slug':s,'taken':str(today),'state':'new','why':'','fit':f,'fit_why':why})
         open(f'{O}/{s}/jd.txt','w').write(t);print(f,s,'|',r['place'],'|',r['title'][:70],'|',' '.join(why))
