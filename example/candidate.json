@@ -6,7 +6,6 @@
  "german_level": "B1",
  "always_skills": ["Python", "SQL"],
  "jobs": ["acme", "globex"],
- "top_bullet": {"finance": ["acme", "fraud"], "other": ["globex", "churn"]},
  "project_order": {"finance": ["loans", "bikes"], "other": ["bikes", "loans"]},
  "paid_work": "fraud alert|churn model",
  "places": {"Vienna": 8, "Remote": 4, "Austria": 3, "other": -15},

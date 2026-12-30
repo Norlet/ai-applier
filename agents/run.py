@@ -172,10 +172,8 @@ def build(s):
     # Achievements are never dropped: the plan sets the order, every bullet is printed
     P=bank['projects'];job=jl(f'{O}/{s}/job.json') or {}
     fin='finance' if re.search(r'risk|risik|credit|kredit|bank|finan|bilanz|collection|zahlung|macro|versicher|insurance',job.get('title','')+job.get('company',''),re.I) else 'other'
-    top_job,top=C['top_bullet'][fin]
     for i,c in enumerate(C['jobs']):
         ids=pl[c]+[x for x in bank[c] if x not in pl[c]]
-        if c==top_job:ids=[top]+[x for x in ids if x!=top]
         d['experience'][i]['bullets']=[bank[c][x] for x in ids]
     pr=list(C['project_order'][fin])
     b=f'{O}/{s}/cv'
