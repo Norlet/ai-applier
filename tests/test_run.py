@@ -27,3 +27,10 @@ with contextlib.redirect_stdout(io.StringIO()):assert not run.check('foo-data')
 e=' '.join(run.jl(p+'check.json')['errors'])
 for w in ('cliche','weakness','number without a source: 999','words'):assert w in e,(w,e)
 shutil.rmtree(tmp);print('OK')
+# rank.py: country codes must not match ordinary words
+src=open(here+'/sources/rank.py').read();ns={'re':re,'I':re.I}
+for l in src.split('\n'):
+    if re.match(r'(W|OUT|WW|R)=re',l):exec(l,ns)
+assert not ns['OUT'].search('Remote (Germany) Working Student in Data') and ns['OUT'].search('Pune, IN') and ns['OUT'].search('Remote FL')
+assert not ns['A'].search('Work at Home NY') and ns['A'].search('Wels, AT')
+print('rank OK')

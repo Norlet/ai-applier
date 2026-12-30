@@ -7,10 +7,10 @@ J=re.compile(r'\b(intern|interns|internships?|junior\w*|jr|trainee\w*|graduates?
 D=re.compile(r'(\bdata\b|analyst|analytics|machine learning|\bml\b|\bai\b|\bki\b|\bllm|\bnlp\b|business intelligence|\bbi\b|quant|scientist|python|deep learning|datenanal|software|developer|entwickl|\bit\b|informatik|engineer)',I)
 F=re.compile(r'(financ|finanz|risk|risiko|treasury|controll|audit|credit|kredit|kyc|aml|bank|investment|asset|capital|trading|fraud|buchhalt|account(ing|ant)|steuer|\btax\b|consult|berat)',I)
 OLD=re.compile(r'\b(senior|sr|lead|principal|head of|director|leitung|leiter|lehrling|lehre|evaluating ai agents|unpaid)\b',I)
-W=re.compile(r'(vienna|\bwien\b)',I);A=re.compile(r'(austria|österreich|\bgraz\b|\blinz\b|salzburg|innsbruck|, AT\b|\bAT\b|klagenfurt|villach|\bwels\b|bregenz|dornbirn|st\. pölten)',I)
+W=re.compile(r'(vienna|\bwien\b)',I);A=re.compile(r'(austria|österreich|\bgraz\b|\blinz\b|salzburg|innsbruck|, AT\b|(?-i:\bAT\b)|klagenfurt|villach|\bwels\b|bregenz|dornbirn|st\. pölten)',I)
 R=re.compile(r'(remote|remoto|worldwide|anywhere|home ?office)',I)
 WW=re.compile(r'(worldwide|anywhere|global|emea|europe|\beu\b|\beea\b|dach)',I)
-OUT=re.compile(r'(\bU\.?S\.?A?\b|united states|canada|latam|brazil|\bBR\b|mexico|colombia|argentin|\bAR\b|chile|peru|panama|india|\bIN\b|philippin|\bPH\b|manila|singapore|indonesia|jakarta|malaysia|vietnam|hanoi|thailand|bangkok|japan|tokyo|korea|china|hong kong|taiwan|australia|melbourne|sydney|new zealand|wellington|africa|nigeria|kenya|egypt|pakistan|bangladesh|sri lanka|israel|dubai|\bUAE\b|honduras|puerto|california|texas|florida|new york|ohio|wisconsin|idaho|nebraska|colorado|virginia|georgia, us|nevada|bengaluru|karnataka|dallas|avondale|analista|pessoa |vaga |banco de talentos)',I)
+OUT=re.compile(r'(\bU\.?S\.?A?\b|united states|(?-i:\b(Remote|Home) (FL|GA|NY|CT|TX|CA|OH|NC|PA|MI|IL)\b)|canada|latam|brazil|(?-i:\bBR\b)|mexico|colombia|argentin|(?-i:\bAR\b)|chile|peru|panama|india|(?-i:\bIN\b)|philippin|(?-i:\bPH\b)|manila|singapore|indonesia|jakarta|malaysia|vietnam|hanoi|thailand|bangkok|japan|tokyo|korea|china|hong kong|taiwan|australia|melbourne|sydney|new zealand|wellington|africa|nigeria|kenya|egypt|pakistan|bangladesh|sri lanka|israel|dubai|\bUAE\b|honduras|puerto|california|texas|florida|new york|ohio|wisconsin|idaho|nebraska|colorado|virginia|georgia, us|nevada|bengaluru|karnataka|dallas|avondale|analista|pessoa |vaga |banco de talentos)',I)
 SUF=re.compile(r'\b(gmbh|ag|se|kg|co|inc|ltd|llc|sa|nv|bv|gesmbh|mbh|m b h|ges|group|austria|österreich|deutschland|the|and|und|flexco|eu)\b',I)
 def nc(c):
     w=re.sub(r'[^\w ]',' ',SUF.sub(' ',c.lower().split(' / ')[0])).split();return ''.join(w[:2])
@@ -43,7 +43,7 @@ if os.path.exists('data/austria-boards.ndjson'):
         q=LX.search(x.get('text') or '')
         if q:LIM[x['url']]=q[0]
         raw.append((x['url'],x.get('company') or '',x.get('title') or '',(x.get('location') or '')+', Austria',x.get('posted') or '','AT'))
-jobs={};dup=0
+jobs={};ids={};dup=0
 for url,co,ti,loc,post,at in raw:
     if not co or OLD.search(ti) or (post and post<OLDEST):continue
     lt=loc+' '+ti
@@ -53,6 +53,8 @@ for url,co,ti,loc,post,at in raw:
     jr=bool(J.search(ti));f='Data/IT' if D.search(ti) and not NOTIT.search(ti) else 'Finance' if F.search(ti) else 'Other'
     if not jr and f=='Other':continue
     k=(nc(co),nt(ti),'AT' if place in('Vienna','Austria') else place)
+    rid=re.search(r'myworkdayjobs\.com/.*_([A-Z]*-?\d{4,})(?:-\d+)?/?$',url)  # one Workday job on two career sites
+    if rid:k=ids.setdefault((url.split('.')[0],rid[1]),k)
     o=jobs.get(k)
     if o:
         dup+=1
