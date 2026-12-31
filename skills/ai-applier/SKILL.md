@@ -9,9 +9,11 @@ The user's files live in `~/ai-applier` (or a folder they name). Never keep them
 
 ## First time: the folder does not exist
 1. Say what will happen: career-ops is downloaded from GitHub, npm packages and a Chromium browser are installed. It needs Git, Node.js 22.19+ and Python 3.9+. Wait for a yes.
-2. Run `install.sh` from the plugin root, two folders above this file: `bash <plugin root>/install.sh ~/ai-applier`.
+2. Run `install.py` from the plugin root, two folders above this file: `python3 "<plugin root>/install.py" ~/ai-applier`. If Windows lacks a program, suggest `winget install Git.Git`, `OpenJS.NodeJS.LTS` or `Python.Python.3.12`, then a new terminal.
 3. Ask for the CV. Write `cv.md`, then `data/agents/candidate.json`, `cv-bank.json` and `cv-base.json`. The installed ones describe a fictional person: replace every value, the `quick` part too. Only facts from the CV.
 4. Show every CV bullet and ask what is wrong. Ask where the user can work and set `only_places`.
+
+On Windows the command is `python`, not `python3`, here and in every other file. Write JSON files as UTF-8 without BOM.
 
 ## Every time
 Work in that folder and follow its `AGENTS.md` and `data/agents/README.md`.

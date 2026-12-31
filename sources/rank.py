@@ -27,16 +27,16 @@ NOISE=set('m w f d x i div gn all gender genders vz tz vollzeit teilzeit the and
 AGG=re.compile(r'(jobs\.at|derstandard|himalayas|arbeitnow|startup\.jobs|welcometothejungle|remoteok|remotive|jobicy|jobspresso|4dayweek|weworkremotely|nodesk|workingnomads|landing\.jobs|arbeitsagentur|ycombinator)',I)
 raw=[];LIM={};OLDEST=str(datetime.date.today()-datetime.timedelta(days=210))
 LX=re.compile(r'(EU-Staatsb|EU-B[üu]rger|EWR-B[üu]rger|(österreichische|EU|EWR)[^.]{0,40}Staatsb[üu]rgerschaft|EU citizen|full access to the Austrian labou?r market|(uneingeschränkte|unbeschränkte|freie|voller|vollen)[^.]{0,30}(Arbeitsmarkt|Arbeitserlaubnis|Arbeitsbewilligung)|gültige Arbeits(erlaubnis|bewilligung|genehmigung)|valid work permit)',I)
-for l in open('data/pipeline.md'):
+for l in open('data/pipeline.md',encoding='utf-8'):
     if not l.startswith('- [ ] '):continue
     p=[x.strip() for x in l[6:].split(' | ')]
     if len(p)<3:continue
     loc=p[3] if len(p)>3 and not re.match(r'(posted|note):',p[3]) else ''
     raw.append((p[0],p[1],p[2].replace('\\',''),loc,(re.search(r'posted: (\S+)',l) or [0,''])[1],''))
-LV='data/cache/austria-live.json';live=json.load(open(LV)) if os.path.exists(LV) else {}
-live={k:set(v) for k,v in live.items()};GN='data/cache/austria-gone.json';gone=set(json.load(open(GN))) if os.path.exists(GN) else set()
+LV='data/cache/austria-live.json';live=json.load(open(LV,encoding='utf-8')) if os.path.exists(LV) else {}
+live={k:set(v) for k,v in live.items()};GN='data/cache/austria-gone.json';gone=set(json.load(open(GN,encoding='utf-8'))) if os.path.exists(GN) else set()
 if os.path.exists('data/austria-boards.ndjson'):
-    for l in open('data/austria-boards.ndjson'):
+    for l in open('data/austria-boards.ndjson',encoding='utf-8'):
         x=json.loads(l)
         if x.get('until') and x['until']<str(datetime.date.today()):continue
         if x['url'] in gone or (x.get('src') in live and x['url'] not in live[x['src']]):continue  # taken down

@@ -30,7 +30,32 @@ flowchart LR
 
 ## Install
 
-You need macOS or Linux, Git, Python 3.9+, Node.js 22.19+ and Claude Code or Codex.
+You need Git, Python 3.9+, Node.js 22.19+ and Claude Code or Codex. On Windows type `python` where this page says `python3`.
+
+<details><summary><b>Windows: install these programs first</b></summary>
+
+In PowerShell, one line at a time:
+
+```powershell
+winget install Git.Git
+winget install OpenJS.NodeJS.LTS
+winget install Python.Python.3.12
+```
+
+Close PowerShell and open it again. For Codex: `npm install -g @openai/codex`.
+If Windows says that running scripts is disabled, type `npm.cmd` and `codex.cmd` instead of `npm` and `codex`.
+</details>
+
+<details><summary><b>Mac: install these programs first</b></summary>
+
+In Terminal, for Git and Python:
+
+```bash
+xcode-select --install
+```
+
+Get Node.js (LTS, `.pkg`) from [nodejs.org](https://nodejs.org), then open a new Terminal. For Codex: `npm install -g @openai/codex` (with `sudo` in front if it says `EACCES`).
+</details>
 
 **As a Claude Code plugin** (type inside Claude Code):
 
@@ -53,10 +78,10 @@ Then start a new chat and say **set up my job search**. The plugin asks before i
 ```bash
 git clone https://github.com/Norlet/ai-applier.git
 cd ai-applier
-./install.sh
+python3 install.py
 ```
 
-See a CV and letter for a fictional person:
+See a CV and letter for a fictional person (macOS, Linux or Git Bash):
 
 ```bash
 ./example/demo.sh

@@ -1,6 +1,6 @@
 {
   "name": "ai-applier",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Finds internships and junior jobs, tailors a one-page CV and writes a short checked letter for each posting. You press Submit.",
   "author": {
     "name": "Maxim Rogovoy",

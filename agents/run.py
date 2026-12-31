@@ -64,9 +64,9 @@ def scan():
     go('employers and boards','node','scan.mjs','--since','14')
     go('index: Austria','node','scan.mjs',CAREER_OPS_PORTALS=here+'/data/portals-map-austria.yml')
     go('index: remote','node','scan.mjs',CAREER_OPS_PORTALS=here+'/data/portals-map-remote.yml')
-    go('jobs.at and derStandard','python3','data/austria-boards.py')
+    go('jobs.at and derStandard',sys.executable,'data/austria-boards.py')
     go('all employer boards','node','scan-ats-full.mjs','--since','120','--skip-vendors','paylocity','--resume-if-compatible',CAREER_OPS_PORTALS=here+'/data/portals-full.yml')
-    r=sh('python3','data/rank.py');print(r.stdout,r.stderr[-300:])
+    r=sh(sys.executable,'data/rank.py');print(r.stdout,r.stderr[-300:])
 
 def ld_text(url):
     # Workday, join.com and others keep the text in JobPosting markup, which fetch-jd.mjs does not read
@@ -104,7 +104,7 @@ def nxt(n):
         c=[x.strip() for x in l.split('|')]
         if len(c)>5 and c[1].isdigit():done.add(key(c[3],c[4]))
     boards={}
-    for l in open('data/austria-boards.ndjson'):
+    for l in open('data/austria-boards.ndjson',encoding='utf-8'):
         x=json.loads(l);boards[x['url']]=x.get('text') or ''
     rows=[]
     for f in ('data/shortlist.csv','data/shortlist-europe-and-other.csv'):
@@ -149,21 +149,21 @@ def nxt(n):
         s=freeslug(r['company'],r['title'],r['url'])
         os.makedirs(f'{O}/{s}',exist_ok=True)
         jw(f'{O}/{s}/job.json',{**r,'slug':s,'taken':str(today),'state':'later','why':why})
-        open(f'{O}/{s}/jd.txt','w').write(t)
+        open(f'{O}/{s}/jd.txt','w',encoding='utf-8').write(t)
         print('  later:',r['company'],'|',r['title'][:60],'|',why)
     for (f,why),r,t in sorted(pool,key=lambda x:-x[0][0])[:n]:  # the rest stay in the list for next time
         s=freeslug(r['company'],r['title'],r['url'])
         os.makedirs(f'{O}/{s}',exist_ok=True)
         jw(f'{O}/{s}/job.json',{**r,'slug':s,'taken':str(today),'state':'new','why':'','fit':f,'fit_why':why})
-        open(f'{O}/{s}/jd.txt','w').write(t);print(f,s,'|',r['place'],'|',r['title'][:70],'|',' '.join(why))
+        open(f'{O}/{s}/jd.txt','w',encoding='utf-8').write(t);print(f,s,'|',r['place'],'|',r['title'][:70],'|',' '.join(why))
 
 def add(url,co,ti,place):
     boards={}
-    for l in open('data/austria-boards.ndjson'):
+    for l in open('data/austria-boards.ndjson',encoding='utf-8'):
         x=json.loads(l);boards[x['url']]=x.get('text') or ''
     t=jd_text(url,boards) or '';s=freeslug(co,ti,url);os.makedirs(f'{O}/{s}',exist_ok=True)
     jw(f'{O}/{s}/job.json',dict(place=place,level='junior/intern',field='',company=co,title=ti,location=place,posted='',url=url,slug=s,taken=str(datetime.date.today()),state='new',why=''))
-    open(f'{O}/{s}/jd.txt','w').write(t);print(s,len(t),'characters')
+    open(f'{O}/{s}/jd.txt','w',encoding='utf-8').write(t);print(s,len(t),'characters')
 
 def build(s):
     bank=jl(f'{A}/cv-bank.json');pl=jl(f'{O}/{s}/cv-plan.json');d=jl(f'{A}/cv-base.json');er=[]
@@ -194,7 +194,7 @@ def build(s):
     while True:
         d['projects']=[{'name':P[x][0],'description':P[x][1]} for x in pr]
         jw(b+'.json',d);sh('node','build-cv-html.mjs',b+'.json',b+'.html',C['template'])
-        h=rd(b+'.html').replace('[[LANGUAGES]]',html.escape(', '.join(C['languages'])));open(b+'.html','w').write(re.sub(r'\*\*(.+?)\*\*',r'<strong>\1</strong>',h))
+        h=rd(b+'.html').replace('[[LANGUAGES]]',html.escape(', '.join(C['languages'])));open(b+'.html','w',encoding='utf-8').write(re.sub(r'\*\*(.+?)\*\*',r'<strong>\1</strong>',h))
         r=sh('node','generate-pdf.mjs',b+'.html',CV(s),'--format=a4','--max-pages=1','--strict-pages');o=r.stdout+r.stderr
         ok='✅' in o and r.returncode==0
         if ok or not pr:break
@@ -296,8 +296,10 @@ def pack():
             u=d.get('employer_url') or j['url'];u=j['url'] if u.count('/')<4 else u
             L+=[f"### {j['company']}: {j['title']}",f"- Place: {j['place']}",f"- Posting: {u}",f"- CV: {CV(s)}",f"- Letter: {LT(s)}",
                 f"- Reviewer score: {sum(r['scores'].values())/max(1,len(r['scores'])):.1f} of 5"]+([f"- **Needed from you:** {j['needs']}"] if j.get('needs') else [])+[f'- The form asks: {x}' for x in d.get('asks_directly',[])[:4]]+['']
-    open('data/batch-ready.md','w').write('\n'.join(L));print(n,'-> data/batch-ready.md')
+    open('data/batch-ready.md','w',encoding='utf-8').write('\n'.join(L));print(n,'-> data/batch-ready.md')
 if __name__=='__main__':
+    if os.name=='nt' and not sys.flags.utf8_mode:  # Windows reads and prints in an old encoding by default, node writes UTF-8
+        os.environ['PYTHONUTF8']='1';sys.exit(subprocess.call([sys.executable,*sys.argv]))
     a=sys.argv[1:] or ['help']
     if a[0]=='scan':scan()
     elif a[0]=='next':nxt(int(a[1]))

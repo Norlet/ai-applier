@@ -3,8 +3,17 @@ on: [push, pull_request]
 permissions: {contents: read}
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy: {matrix: {os: [ubuntu-latest, windows-latest]}}
+    runs-on: ${{ matrix.os }}
+    defaults: {run: {shell: bash}}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tests/test_run.py
-      - run: bash -n install.sh example/demo.sh
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: python -X utf8 tests/test_run.py
+      - run: bash -n example/demo.sh
+      - run: python install.py "$RUNNER_TEMP/my jobs"
+      - run: |  # a real CV as PDF, German letters included
+          cp example/cv.md "$RUNNER_TEMP/my jobs/" && cd "$RUNNER_TEMP/my jobs"
+          echo '[{"company":"Österreich Bank","title":"Praktikum Prüfung","url":"https://x.test/1","place":"Vienna","jd":"Python, SQL für Führungskräfte 日本"}]' > q.json
+          python data/agents/run.py quick q.json && test -s output/*Praktikum*.pdf
