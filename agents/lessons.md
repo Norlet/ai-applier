@@ -15,3 +15,6 @@ At most 25 rules. They never override `letter-guide.md`. Agent 5 keeps this file
 12. Say "6 months" only for internships abroad. In long-term or permanent roles leave it out and put the question into `needs`.
 13. Name the company in the first paragraph of the letter.
 14. The CV is in English, so skill headings are in English too. The plan order is the printed order: put the strongest matching result first.
+15. Never tick an answer that rules the candidate out (dates, availability, permit) from an assumption. Leave it empty and ask.
+16. No limit per company: one employer can have many fitting jobs. A similar title is not a duplicate, compare the texts first.
+17. A label "remote" or "Europe" proves nothing. Read the text: fully remote, on site, or tied to one country.

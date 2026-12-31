@@ -35,9 +35,23 @@ cols='place,level,field,company,title,location,posted,url\n'
 open('data/austria-boards.ndjson','w').close();open('data/shortlist-europe-and-other.csv','w').write(cols)
 open('data/shortlist.csv','w').write(cols+''.join(f'Europe,junior/intern,Finance,{c},{t},Europe,,{u}\n' for c,t,u in (('Bank','Intern in the Finance Team Balance','a'),('Bank','Intern in the Finance Team Planning','b'),('Quant','Data Intern','c'),('Trade','Data Intern','d'))))
 run.jd_text=lambda u,b:T[u]
+run.C['only_places']=None
 with contextlib.redirect_stdout(io.StringIO()):run.nxt(5)
 J={j['url']:j['state'] for j in (run.jl(f'data/offers/{s}/job.json') for s in run.slugs())}
 assert {u:J.get(u) for u in T}=={'a':'new','b':'new','c':'later','d':'new'},J
+# only_places: abroad only when fully remote; remote tied to a country and skipped employers stay out; no limit per company
+run.C.update(only_places=['Vienna','Remote'],skip_companies='badco')
+N={**{f'v{i}':('Vienna','Many',f'Data Intern {i}',pad) for i in range(5)},'r':('Europe','Resend','Data Engineer','This role is fully remote.'+pad),'o':('Europe','Office','Data Intern','20 work from anywhere days.'+pad),'x/junior-romania':('Remote','Four','Junior Analyst',pad),'p':('Remote','BadCo Card','Data Intern',pad)}
+open('data/shortlist.csv','w').write(cols+''.join(f'{p},junior/intern,Data/IT,{c},{t},,,{u}\n' for u,(p,c,t,_) in N.items()))
+run.jd_text=lambda u,b:N[u][3]
+with contextlib.redirect_stdout(io.StringIO()):run.nxt(9)
+J={j['url']:j for j in (run.jl(f'data/offers/{s}/job.json') for s in run.slugs())}
+assert all(J[f'v{i}']['state']=='new' for i in range(5)) and (J['r']['state'],J['r']['place'])==('new','Remote'),J
+assert J['o']['state']==J['x/junior-romania']['state']=='later' and 'p' not in J,J
+# quick: skills named in the posting come first, all bullet ids are real
+run.build=lambda s:None;run.jw('q.json',[{'url':'q','company':'Q','title':'Credit Intern','place':'Vienna','jd':'Git and dashboards'}]);run.quick('q.json')
+P=run.jl('data/offers/Q-Credit-Intern/cv-plan.json');bank=run.jl('data/agents/cv-bank.json')
+assert P['acme'][0]=='fraud' and P['skills'][1][1][:2]==['Power BI','Git'] and all(set(P[c])<=set(bank[c]) for c in run.C['jobs']),P
 # rank.py: one Workday job on two career sites is one row, two jobs numbered R-2026-... stay two
 W='https://x.wd5.myworkdayjobs.com/'
 open('data/pipeline.md','w').write(''.join(f'- [ ] {W}{u} | {c} | {t} | Vienna\n' for u,c,t in (('in/job/A_333379','xint','Data Intern'),('out/job/A_333379-1','X Global','Data Intern'),('s/job/B_R-2026-49363','X','Risk Intern'),('s/job/C_R-2026-49972','X','Audit Intern'))))

@@ -4,11 +4,15 @@
   python3 data/agents/run.py next N        take the N best new postings (reads 3N, keeps the best by fit)
   python3 data/agents/run.py fit SLUG...   fit score 0-100 with reasons
   python3 data/agents/run.py add URL COMPANY TITLE PLACE   add one posting by hand
+  python3 data/agents/run.py quick FILE    postings from a JSON list (url, company, title, place, jd): folder, CV order by the posting text, PDF
   python3 data/agents/run.py build SLUG    build the CV PDF from cv-plan.json
   python3 data/agents/run.py check SLUG    automatic check of letter and CV
   python3 data/agents/run.py status        where every posting stands
   python3 data/agents/run.py pack          data/batch-ready.md: what waits for your approval
-Personal settings live in data/agents/candidate.json.
+Personal settings live in data/agents/candidate.json. Optional there:
+  only_places     ["Vienna","Austria","Remote"]: other places are skipped unless the text says fully remote
+  skip_companies  regex of employers never to propose
+  quick           bullet order and skill groups for `quick`, see example/candidate.json
 """
 import sys,os,re,json,csv,subprocess,datetime,html,urllib.request,urllib.error
 sys.path.insert(0,'data')
@@ -31,6 +35,8 @@ def slugify(c,t):
     t=re.sub(r'\([^)]*\)',' ',t);return (s(c,2)+'-'+s(t,5)).strip('-')
 NOWAY=re.compile(r'(must (be|reside|live|be located|be based) in the (US|U\.S\.|United States)|US-based only|only (accept|consider)[^.]{0,40}(US|United States)|authorized to work in the (US|U\.S\.|United States)|U\.S\. citizen|401\(k\)|eligible to work in the (US|U\.S\.|United States)|(within|anywhere in|located in|residents? of) the (US|U\.S\.|United States)|legally (authorized|entitled) to work in (the U|Canada)|wohnsitz in deutschland|residencia en|reside in (?!austria|europe|the eu)[A-Z]|enrolled[^.]{0,60}\bin (ireland|the uk|france|germany|spain|poland)|based in (india|brazil|the philippines))',re.I)
 NEVER=re.compile(r'indefinite right to work in|top secret',re.I)  # holds for office jobs too
+FULL=re.compile(r'(?<!not )\b(fully|100 ?%|completely) remote\b(?! days)',re.I)
+ABROAD=re.compile(r'\b(romania|poland|polska|portugal|spain|italy|france|greece|cyprus|bulgaria|serbia|hungary|croatia|turkey|ukraine|estonia|latvia|lithuania|india|philippines|brazil|mexico|colombia|canada|usa|uk)\b',re.I)
 SEN=re.compile(r'\b([3-9]|1\d)\+? ?(\+|or more|plus)? ?(years|yrs|jahre)[^.]{0,40}(experience|erfahrung)',re.I)
 
 # fit orders the queue, it never drops a posting. C['have'] and C['miss'] are [label, regex, weight, optional list of places].
@@ -59,7 +65,7 @@ def scan():
     go('index: Austria','node','scan.mjs',CAREER_OPS_PORTALS=here+'/data/portals-map-austria.yml')
     go('index: remote','node','scan.mjs',CAREER_OPS_PORTALS=here+'/data/portals-map-remote.yml')
     go('jobs.at and derStandard','python3','data/austria-boards.py')
-    go('all employer boards','node','scan-ats-full.mjs','--since','7','--skip-vendors','paylocity','--resume-if-compatible',CAREER_OPS_PORTALS=here+'/data/portals-full.yml')
+    go('all employer boards','node','scan-ats-full.mjs','--since','120','--skip-vendors','paylocity','--resume-if-compatible',CAREER_OPS_PORTALS=here+'/data/portals-full.yml')
     r=sh('python3','data/rank.py');print(r.stdout,r.stderr[-300:])
 
 def ld_text(url):
@@ -87,12 +93,11 @@ def jd_text(url,boards):
     return html.unescape(re.sub(r'<[^>]+>',' ',t)) if r.returncode==0 else ''
 
 def nxt(n):
-    seen=set();cos={}
+    seen=set()
     for s in slugs():
         j=jl(f'{O}/{s}/job.json')
         if j.get('why')=='no text' and j.get('taken')!=str(datetime.date.today()):continue  # another day: try again
         seen.add(key(j['company'],j['title']));seen.add(j['url'])
-        if j.get('taken')==str(datetime.date.today()) and j['state']!='later':c0=key(j['company'],'')[0];cos[c0]=cos.get(c0,0)+1  # at most 3 per company a day
     ap=rd('data/applications.md') if os.path.exists('data/applications.md') else ''
     done=set()  # already in the tracker
     for l in ap.splitlines():
@@ -117,23 +122,30 @@ def nxt(n):
     base=sc
     def sc(r):  # remote but tied to another country: after the open ones
         return base(r)+(3 if r['place']=='Remote' and not OK.search(r['location']) and not BARE.match(r['location']) else 0)
-    rows.sort(key=sc);got=0;pool=[]
+    rows.sort(key=sc);got=0;pool=[];only=C.get('only_places');skip=C.get('skip_companies');tries=0
     for r in rows:
         if got>=3*n:break
         k=key(r['company'],r['title'])
-        if k in seen or r['url'] in seen or cos.get(k[0],0)>=3 or (k[0],k[1]) in done:continue
+        if k in seen or r['url'] in seen or (k[0],k[1]) in done:continue
+        if skip and re.search(skip,r['company'],re.I):continue
+        away=only and r['place'] not in only
+        if away:
+            tries+=1
+            if tries>5*n:break  # shortcut: reads 5N postings from other places per run, raise it if remote jobs run dry
         seen.add(k)
         try:t=jd_text(r['url'],boards)
         except subprocess.TimeoutExpired:t=''
         if t is None:continue  # not recorded, the posting comes back next time
-        why='no text' if len(t)<400 else 'only for residents of another country' if NEVER.search(t) or r['place']=='Remote' and NOWAY.search(t) else 'needs 3+ years of experience' if SEN.search(t) else ''
+        if away and FULL.search(t):r['place']='Remote';away=False
+        tied=only and r['place']=='Remote' and ABROAD.search(re.sub(r'[\W_]+',' ',r['title']+' '+r['url'].split('/',3)[-1]))
+        why='no text' if len(t)<400 else 'on site in another place' if away else 'remote, but tied to another country' if tied else 'only for residents of another country' if NEVER.search(t) or r['place']=='Remote' and NOWAY.search(t) else 'needs 3+ years of experience' if SEN.search(t) else ''
         t2=re.sub(r'(?i)posted on (\d\d)/(\d\d)/(20\d\d)',r'Posted \3-\1-\2',t)  # Zoho: MM/DD/YYYY
         m=re.search(r'Posted:?\s*(20\d\d-\d\d-\d\d)',t2)  # the employer's date beats the date in the list
         if m:
             r['posted']=m[1]
             if (today-datetime.date.fromisoformat(m[1])).days>120:why=why or 'old posting from '+m[1]
         if not why:
-            cos[k[0]]=cos.get(k[0],0)+1;got+=1;pool.append((fit(r['title'],t,r['place']),r,t));continue
+            got+=1;pool.append((fit(r['title'],t,r['place']),r,t));continue
         s=freeslug(r['company'],r['title'],r['url'])
         os.makedirs(f'{O}/{s}',exist_ok=True)
         jw(f'{O}/{s}/job.json',{**r,'slug':s,'taken':str(today),'state':'later','why':why})
@@ -188,6 +200,18 @@ def build(s):
         if ok or not pr:break
         pr=pr[:-1]  # does not fit on one page: drop only the last extra project
     print(s,('OK, projects '+str(len(pr))) if ok else 'ERROR '+o[-400:])
+
+# CV without a writer: order and skills follow the words of the posting, the texts stay from the bank
+def quick(f):
+    Q=C.get('quick') or sys.exit('add "quick" to data/agents/candidate.json first, see example/candidate.json')
+    for x in jl(f) or sys.exit(f+' is missing or not valid JSON'):
+        s=freeslug(x['company'],x['title'],x['url']);os.makedirs(f'{O}/{s}',exist_ok=True);t=x['title']+' '+x['jd'];sc,why=fit(x['title'],x['jd'],x['place'])
+        order=next(o for rx,o in Q['order'] if re.search(rx,x['title'],re.I))
+        w=lambda k:k in C['always_skills'] or bool(re.search(Q['words'].get(k,r'\b'+re.escape(k)+r'\b'),t,re.I))
+        sk=[[a,sorted(g,key=lambda k:not w(k))[:m]] for a,g,m in Q['skills']]
+        jw(f'{O}/{s}/cv-plan.json',{**order,'skills':sk,'why':'ordered by script'})
+        if not jl(f'{O}/{s}/job.json'):jw(f'{O}/{s}/job.json',{**{k:v for k,v in x.items() if k!='jd'},'slug':s,'taken':str(datetime.date.today()),'state':'new','why':'','fit':sc,'fit_why':why})
+        open(f'{O}/{s}/jd.txt','w',encoding='utf-8').write(x['jd']);build(s)
 
 BAN='passionate|excited|thrilled|leverag|dynamic|innovative|cutting.edge|perfect fit|great fit|resonat|aligns? (perfectly|closely|well)|fast.paced|proven track record|unique opportunity|deeply|truly|i am writing to|i have always|since childhood|admire|delve|tapestry|pivotal|testament|spearhead|synerg|robust|seamless|look forward to hearing|esteemed|keen interest|hiermit bewerbe|hochmotiviert|teamfähig|spannende herausforderung|einladung freuen|leidenschaft|mit großem interesse|not just|not only|landscape|game.chang'
 NEG=r"no (prior |previous |real )?experience|not (yet )?(worked|used|built|written)|haven't|have not|noch (nicht|nie|keine)|keine erfahrung|habe ich nicht|i lack|i am not there yet"
@@ -280,6 +304,7 @@ if __name__=='__main__':
     elif a[0]=='fit':
         for f,s,w in sorted(((*fit(j['title'],rd(f'{O}/{s}/jd.txt'),j['place'])[:1],s,fit(j['title'],rd(f'{O}/{s}/jd.txt'),j['place'])[1]) for s in (a[1:] or slugs()) for j in [jl(f'{O}/{s}/job.json')]),reverse=True):print(f,s,*w)
     elif a[0]=='add':add(*a[1:5])
+    elif a[0]=='quick':quick(a[1])
     elif a[0]=='build':[build(s) for s in a[1:]]
     elif a[0]=='check':sys.exit(0 if all([check(s) for s in a[1:]]) else 1)
     elif a[0]=='status':status()

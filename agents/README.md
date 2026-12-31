@@ -15,6 +15,9 @@ Say **"run a round of N"**. The main session does the round:
 One agent takes up to 10 postings. Small, fast models are enough for steps 2, 3 and 7; use a strong one for 4 and 6.
 `apply_fixes.py SLUG --review` applies the reviewer's replacements without a new agent. After two reworks a person decides.
 
+Table for the candidate: `table.py`. Put known employers into `data/agents/tiers.json` first and say that tiers are an estimate.
+No separate agents available: do the steps one after another yourself, and review with fresh eyes.
+
 ## Who wins when they disagree
 1. The truth: `cv.md`, `article-digest.md`, `config/profile.yml`, `modes/_custom.md`.
 2. The reviewer. 3. The check script. 4. The authors. 5. `lessons.md`.

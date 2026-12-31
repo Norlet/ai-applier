@@ -1,0 +1,28 @@
+{
+  "name": "ai-applier",
+  "version": "1.0.0",
+  "description": "Finds internships and junior jobs, tailors a one-page CV and writes a short checked letter for each posting. You press Submit.",
+  "author": {
+    "name": "Maxim Rogovoy",
+    "url": "https://github.com/Norlet"
+  },
+  "homepage": "https://github.com/Norlet/ai-applier",
+  "repository": "https://github.com/Norlet/ai-applier",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "AI Applier",
+    "shortDescription": "Job search helper: CV and letter for each posting",
+    "longDescription": "Finds internships and junior jobs, tailors a one-page CV and writes a short checked letter for each posting. You press Submit.",
+    "developerName": "Maxim Rogovoy",
+    "category": "Productivity",
+    "capabilities": [
+      "Instructions"
+    ],
+    "websiteURL": "https://github.com/Norlet/ai-applier",
+    "defaultPrompt": [
+      "Set up my job search.",
+      "Run a round of 5."
+    ]
+  }
+}

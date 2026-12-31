@@ -2,7 +2,7 @@
 
 A small network of AI agents that finds internships and junior jobs, tailors your CV, writes a short cover letter for each posting and checks its own work. **You press "Submit", never the agents.**
 
-It runs in [Claude Code](https://claude.com/claude-code) on top of the open-source project [career-ops](https://github.com/career-ops-hq/career-ops).
+It runs in [Claude Code](https://claude.com/claude-code) or Codex on top of the open-source project [career-ops](https://github.com/career-ops-hq/career-ops).
 
 ```mermaid
 flowchart LR
@@ -30,7 +30,25 @@ flowchart LR
 
 ## Install
 
-You need macOS or Linux, Git, Python 3.9+, Node.js 22.19+ and Claude Code.
+You need macOS or Linux, Git, Python 3.9+, Node.js 22.19+ and Claude Code or Codex.
+
+**As a Claude Code plugin** (type inside Claude Code):
+
+```
+/plugin marketplace add Norlet/ai-applier
+/plugin install ai-applier@ai-applier
+```
+
+**As a Codex plugin** (in a terminal):
+
+```bash
+codex plugin marketplace add Norlet/ai-applier
+codex plugin add ai-applier@ai-applier
+```
+
+Then start a new chat and say **set up my job search**. The plugin asks before it installs anything and keeps your files in `~/ai-applier`.
+
+**Without a plugin:**
 
 ```bash
 git clone https://github.com/Norlet/ai-applier.git
@@ -46,10 +64,11 @@ See a CV and letter for a fictional person:
 
 ## Use it for yourself
 
-1. Open the `workspace` folder in Claude Code and say: **set up my profile**. Give it your CV.
+1. Open the `workspace` folder (with the plugin: `~/ai-applier`) in Claude Code or Codex and say: **set up my profile**. Give it your CV.
 2. Say: **fill data/agents/candidate.json, cv-bank.json and cv-base.json from my CV and show me every bullet**. Correct anything that is not true.
 3. Say: **run a round of 5**.
-4. Read `data/batch-ready.md`, open the PDFs, then apply on the employer's site.
+4. In `candidate.json` set `only_places` (where you can work; `[]` means everywhere) and `skip_companies`.
+5. Read `data/batch-ready.md`, open the PDFs, then apply on the employer's site.
 
 The scripts also work alone:
 
@@ -58,6 +77,8 @@ cd workspace
 python3 data/agents/run.py scan      # read all sources, can take an hour the first time
 python3 data/agents/run.py next 5    # take the 5 best new postings
 python3 data/agents/run.py status    # what is ready, what needs you
+python3 data/agents/run.py quick FILE   # CVs for a JSON list of postings, no AI needed
+python3 data/agents/table.py         # Excel table with statuses and company tiers (needs openpyxl)
 ```
 
 ## Files
@@ -69,11 +90,12 @@ python3 data/agents/run.py status    # what is ready, what needs you
 | `forms/` | Letter to PDF, and a visible browser window for filling in forms |
 | `templates/` | One-page CV template |
 | `example/` | A fictional person for the demo |
+| `skills/`, `.claude-plugin/`, `.codex-plugin/`, `.agents/` | The plugin for Claude Code and Codex |
 | `tests/` | Offline self-check: `python3 tests/test_run.py` |
 
 ## Privacy and fair use
 
-- Your CV and letters are kept in `workspace/`, which Git ignores. Claude reads them to do its work, so they are sent to Anthropic under your own account.
+- Your CV and letters are kept in `workspace/`, which Git ignores. The AI you use reads them to do its work, so they are sent to Anthropic or OpenAI under your own account. With the plugin they are in `~/ai-applier`.
 - Agents do not create accounts, enter passwords or solve captchas, and they do not submit forms.
 - Follow the rules of each job site. A few good applications work better than hundreds of weak ones.
 

@@ -1,0 +1,16 @@
+{
+  "name": "ai-applier",
+  "description": "Finds internships and junior jobs, tailors a one-page CV and writes a short checked letter for each posting. You press Submit.",
+  "owner": {
+    "name": "Maxim Rogovoy",
+    "url": "https://github.com/Norlet"
+  },
+  "plugins": [
+    {
+      "name": "ai-applier",
+      "description": "Finds internships and junior jobs, tailors a one-page CV and writes a short checked letter for each posting. You press Submit.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

@@ -27,5 +27,15 @@
   ["phone sales", "cold call|telefonverkauf|kaltakquise|door.to.door", -10],
   ["Master's level", "master.?s? (student|degree|level|studies)[^.]{0,40}(required|must|only)|(enrolled|pursuing|final.year|completing|current or recent)((?!bachelor)[^.]){0,40}master(?! data)(?![^.]{0,20}bachelor)", -10],
   ["starts too early to move", "(start(ing|s)?|begin\\w*|from|ab|available)[^.]{0,25}(january|february|march|jänner|januar|februar|märz) 2027", -6, ["Austria", "Europe"]]
- ]
+ ],
+ "only_places": ["Vienna", "Austria", "Remote"],
+ "skip_companies": "",
+ "quick": {
+  "order": [
+   ["risk|credit|kredit|financ|bank|audit", {"acme": ["fraud", "reports", "quality"], "globex": ["churn", "dash"]}],
+   ["", {"acme": ["reports", "quality", "fraud"], "globex": ["dash", "churn"]}]
+  ],
+  "skills": [["Programming", ["Python", "SQL", "pandas"], 3], ["Analytics and tools", ["Excel", "Power BI", "scikit-learn", "Git"], 3]],
+  "words": {"scikit-learn": "machine learning|predictive", "Power BI": "power ?bi|dashboard|reporting"}
+ }
 }

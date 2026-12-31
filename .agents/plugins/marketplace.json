@@ -1,0 +1,21 @@
+{
+  "name": "ai-applier",
+  "interface": {
+    "displayName": "AI Applier"
+  },
+  "plugins": [
+    {
+      "name": "ai-applier",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/Norlet/ai-applier.git",
+        "ref": "main"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
